@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Missed Call Auto-Responder - Automatically respond to missed calls with SMS or WhatsApp messages">
+    <title>Login - Missed Call Auto-Responder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i data-lucide="phone-missed"></i>
+                <h1>Auto-Responder</h1>
+                <p class="text-secondary">Never miss a business opportunity</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Sign In</button>
+                <button class="auth-tab" data-tab="register">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label class="form-label" for="login-email">Email Address</label>
+                    <input type="email" id="login-email" class="form-input" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i data-lucide="log-in"></i>
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label class="form-label" for="register-business">Business Name</label>
+                    <input type="text" id="register-business" class="form-input" placeholder="Your Business Name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="register-email">Email Address</label>
+                    <input type="email" id="register-email" class="form-input" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="register-phone">Phone Number</label>
+                    <input type="tel" id="register-phone" class="form-input" placeholder="+12345678900" required
+                        pattern="^\+[1-9]\d{1,14}$">
+                    <small class="text-secondary">E.164 format: + followed by country code and number (e.g.,
+                        +12025551234)</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="register-password">Password</label>
+                    <input type="password" id="register-password" class="form-input" placeholder="••••••••" required
+                        minlength="8">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i data-lucide="user-plus"></i>
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Tab switching
+        document.querySelectorAll('.auth-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Update tabs
+                document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                // Update forms
+                const tabName = tab.dataset.tab;
+                document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+                document.getElementById(`${tabName}-form`).classList.add('active');
+            });
+        });
+
+        // Login form
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            showLoading();
+            try {
+                await api.login(email, password);
+                showToast('Login successful!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 500);
+            } catch (error) {
+                showToast(error.message || 'Login failed', 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Helper to normalize phone to E.164 format
+        function normalizePhone(phone) {
+            // Remove all spaces, dashes, parentheses
+            let cleaned = phone.replace(/[\s\-\(\)]/g, '');
+            // Ensure it starts with +
+            if (!cleaned.startsWith('+')) {
+                cleaned = '+' + cleaned;
+            }
+            return cleaned;
+        }
+
+        // Register form
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const business = document.getElementById('register-business').value;
+            const email = document.getElementById('register-email').value;
+            let phone = document.getElementById('register-phone').value;
+            const password = document.getElementById('register-password').value;
+
+            // Normalize phone number to E.164 format
+            phone = normalizePhone(phone);
+
+            // Validate phone format
+            const phonePattern = /^\+[1-9]\d{1,14}$/;
+            if (!phonePattern.test(phone)) {
+                showToast('Phone must be in E.164 format (e.g., +12025551234)', 'error');
+                return;
+            }
+
+            showLoading();
+            try {
+                await api.register(email, phone, password, business);
+                showToast('Account created successfully!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 500);
+            } catch (error) {
+                showToast(error.message || 'Registration failed', 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Check if already logged in
+        if (localStorage.getItem('authToken')) {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Init icons
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,28 @@
+{
+  "users": [
+    {
+      "id": "local-1765630646429",
+      "email": "bigtee775@gmail.com",
+      "phone_number": "+27760317613",
+      "business_name": "Test Business",
+      "auto_reply_enabled": true,
+      "sms_credits": 100,
+      "password": "$2a$10$wq2AEhJxxNT3qzEuqcfvoODUNQ8d.VsL1vl/waAG81dGa75ejpZBG",
+      "created_at": "2025-12-13T12:57:26.434Z"
+    }
+  ],
+  "clients": [],
+  "templates": [
+    {
+      "id": "template-default-local-1765630646429",
+      "user_id": "local-1765630646429",
+      "name": "Default Response",
+      "content": "Hi {{caller_name}}! Thanks for calling {{business_name}}. We missed your call but we value your time! We'll get back to you ASAP. Reply STOP to opt out.",
+      "channel": "sms",
+      "is_default": true,
+      "created_at": "2025-12-13T12:57:26.492Z"
+    }
+  ],
+  "messages": [],
+  "calls": []
+}

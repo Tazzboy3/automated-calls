@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sent Messages - Auto-Responder">
+    <title>Messages - Auto-Responder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i data-lucide="phone-missed"></i>
+                <h1>Auto-Responder</h1>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <i data-lucide="layout-dashboard"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="calls.html" class="nav-link">
+                            <i data-lucide="phone-incoming"></i>
+                            <span>Missed Calls</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="clients.html" class="nav-link">
+                            <i data-lucide="users"></i>
+                            <span>Clients</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="templates.html" class="nav-link">
+                            <i data-lucide="file-text"></i>
+                            <span>Templates</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link active">
+                            <i data-lucide="message-square"></i>
+                            <span>Messages</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="settings.html" class="nav-link">
+                            <i data-lucide="settings"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="mt-lg" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                <div class="text-secondary mb-md" id="user-info">Loading...</div>
+                <button onclick="logout()" class="btn btn-secondary" style="width: 100%;">
+                    <i data-lucide="log-out"></i>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Sent Messages</h1>
+                    <p class="page-subtitle">Track your auto-reply message history</p>
+                </div>
+                <div class="flex gap-md">
+                    <select class="form-select" id="filter-status" style="width: auto;">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="sent">Sent</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="read">Read</option>
+                        <option value="failed">Failed</option>
+                    </select>
+                    <select class="form-select" id="filter-channel" style="width: auto;">
+                        <option value="">All Channels</option>
+                        <option value="sms">SMS</option>
+                        <option value="whatsapp">WhatsApp</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Messages Table -->
+            <div class="card">
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Recipient</th>
+                                <th>Channel</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th>Sent At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="messages-table">
+                            <tr>
+                                <td colspan="6" class="text-center text-secondary">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="flex justify-between items-center mt-lg">
+                    <div class="text-secondary" id="pagination-info">Showing 0 results</div>
+                    <div class="flex gap-sm">
+                        <button class="btn btn-secondary btn-sm" id="prev-btn" disabled>
+                            <i data-lucide="chevron-left"></i>
+                        </button>
+                        <button class="btn btn-secondary btn-sm" id="next-btn" disabled>
+                            <i data-lucide="chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Message Detail Modal -->
+    <div class="modal-overlay" id="message-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Message Details</h3>
+                <button class="modal-close" onclick="closeModal('message-modal')">&times;</button>
+            </div>
+            <div id="message-details">
+                <div class="form-group">
+                    <label class="form-label">Recipient</label>
+                    <p id="detail-recipient" class="text-secondary">-</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Channel</label>
+                    <p id="detail-channel">-</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <p id="detail-status">-</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Message</label>
+                    <div id="detail-content" class="form-textarea"
+                        style="min-height: auto; background: var(--bg-input); padding: 1rem; border-radius: var(--radius-md);">
+                        -</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sent At</label>
+                    <p id="detail-sentat" class="text-secondary">-</p>
+                </div>
+                <div id="detail-error" class="hidden">
+                    <label class="form-label text-danger">Error</label>
+                    <p id="detail-error-msg" class="text-danger">-</p>
+                </div>
+            </div>
+            <div class="flex gap-md justify-between mt-lg">
+                <button class="btn btn-secondary" onclick="closeModal('message-modal')">Close</button>
+                <button class="btn btn-primary" id="resend-btn" onclick="resendCurrentMessage()">
+                    <i data-lucide="refresh-cw"></i>
+                    Resend
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let currentPage = 1;
+        const limit = 20;
+        let totalMessages = 0;
+        let currentMessageId = null;
+
+        async function loadMessages(page = 1) {
+            try {
+                const data = await api.getMessages(page, limit);
+                const messages = data.data || data;
+                totalMessages = data.total || messages.length;
+                currentPage = page;
+
+                renderMessages(messages);
+                updatePagination();
+            } catch (error) {
+                console.error('Failed to load messages:', error);
+                showToast('Failed to load messages', 'error');
+            }
+        }
+
+        function renderMessages(messages) {
+            const tbody = document.getElementById('messages-table');
+
+            if (!messages || messages.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i data-lucide="message-square-off"></i>
+                            <p>No messages sent yet</p>
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = messages.map(msg => `
+                <tr>
+                    <td>${formatPhone(msg.recipient_number)}</td>
+                    <td>${getChannelBadge(msg.channel)}</td>
+                    <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        ${msg.message_content}
+                    </td>
+                    <td>${getStatusBadge(msg.status)}</td>
+                    <td>${msg.sent_at ? formatDate(msg.sent_at) : '-'}</td>
+                    <td>
+                        <div class="flex gap-sm">
+                            <button class="btn btn-secondary btn-sm" onclick="viewMessage('${msg.id}')" title="View Details">
+                                <i data-lucide="eye"></i>
+                            </button>
+                            ${msg.status === 'failed' ? `
+                                <button class="btn btn-primary btn-sm" onclick="resendMessage('${msg.id}')" title="Resend">
+                                    <i data-lucide="refresh-cw"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(totalMessages / limit);
+            const start = (currentPage - 1) * limit + 1;
+            const end = Math.min(currentPage * limit, totalMessages);
+
+            document.getElementById('pagination-info').textContent =
+                totalMessages > 0 ? `Showing ${start}-${end} of ${totalMessages}` : 'No results';
+
+            document.getElementById('prev-btn').disabled = currentPage <= 1;
+            document.getElementById('next-btn').disabled = currentPage >= totalPages;
+        }
+
+        async function viewMessage(id) {
+            try {
+                const msg = await api.getMessage(id);
+                currentMessageId = id;
+
+                document.getElementById('detail-recipient').textContent = formatPhone(msg.recipient_number);
+                document.getElementById('detail-channel').innerHTML = getChannelBadge(msg.channel);
+                document.getElementById('detail-status').innerHTML = getStatusBadge(msg.status);
+                document.getElementById('detail-content').textContent = msg.message_content;
+                document.getElementById('detail-sentat').textContent = msg.sent_at ? formatDate(msg.sent_at) : 'Not sent yet';
+
+                const errorDiv = document.getElementById('detail-error');
+                if (msg.error_message) {
+                    errorDiv.classList.remove('hidden');
+                    document.getElementById('detail-error-msg').textContent = msg.error_message;
+                } else {
+                    errorDiv.classList.add('hidden');
+                }
+
+                // Show/hide resend button
+                document.getElementById('resend-btn').style.display = msg.status === 'failed' ? 'flex' : 'none';
+
+                openModal('message-modal');
+            } catch (error) {
+                showToast('Failed to load message details', 'error');
+            }
+        }
+
+        async function resendMessage(id) {
+            try {
+                await api.resendMessage(id);
+                showToast('Message queued for resend', 'success');
+                loadMessages(currentPage);
+            } catch (error) {
+                showToast(error.message || 'Failed to resend message', 'error');
+            }
+        }
+
+        function resendCurrentMessage() {
+            if (currentMessageId) {
+                closeModal('message-modal');
+                resendMessage(currentMessageId);
+            }
+        }
+
+        // Event Listeners
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            if (currentPage > 1) loadMessages(currentPage - 1);
+        });
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            loadMessages(currentPage + 1);
+        });
+
+        // Initialize
+        loadMessages();
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

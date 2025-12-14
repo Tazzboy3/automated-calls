@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard - Missed Call Auto-Responder">
+    <title>Dashboard - Auto-Responder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i data-lucide="phone-missed"></i>
+                <h1>Auto-Responder</h1>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link active">
+                            <i data-lucide="layout-dashboard"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="calls.html" class="nav-link">
+                            <i data-lucide="phone-incoming"></i>
+                            <span>Missed Calls</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="clients.html" class="nav-link">
+                            <i data-lucide="users"></i>
+                            <span>Clients</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="templates.html" class="nav-link">
+                            <i data-lucide="file-text"></i>
+                            <span>Templates</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">
+                            <i data-lucide="message-square"></i>
+                            <span>Messages</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="settings.html" class="nav-link">
+                            <i data-lucide="settings"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="mt-lg" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                <div class="text-secondary mb-md" id="user-info">Loading...</div>
+                <button onclick="logout()" class="btn btn-secondary" style="width: 100%;">
+                    <i data-lucide="log-out"></i>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Overview of your auto-responder activity</p>
+                </div>
+                <div class="flex gap-md">
+                    <label class="toggle">
+                        <input type="checkbox" id="auto-reply-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span>Auto-Reply</span>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i data-lucide="phone-missed"></i>
+                    </div>
+                    <div class="stat-value" id="stat-calls">--</div>
+                    <div class="stat-label">Missed Calls Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #22c55e, #16a34a);">
+                        <i data-lucide="send"></i>
+                    </div>
+                    <div class="stat-value" id="stat-messages">--</div>
+                    <div class="stat-label">Messages Sent</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f97316, #ea580c);">
+                        <i data-lucide="coins"></i>
+                    </div>
+                    <div class="stat-value" id="stat-credits">--</div>
+                    <div class="stat-label">SMS Credits Left</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #a855f7, #9333ea);">
+                        <i data-lucide="check-circle"></i>
+                    </div>
+                    <div class="stat-value" id="stat-delivery">--</div>
+                    <div class="stat-label">Delivery Rate</div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Recent Missed Calls</h2>
+                    <a href="calls.html" class="btn btn-secondary btn-sm">View All</a>
+                </div>
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Caller</th>
+                                <th>Phone Number</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-calls">
+                            <tr>
+                                <td colspan="4" class="text-center text-secondary">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                // Load stats
+                const stats = await api.getStats();
+                document.getElementById('stat-calls').textContent = stats.missed_calls_today || stats.total_missed_calls || 0;
+                document.getElementById('stat-messages').textContent = stats.total_messages_sent || 0;
+                document.getElementById('stat-credits').textContent = stats.sms_credits_remaining || 0;
+
+                // Calculate delivery rate
+                const total = (stats.total_messages_sent || 0) + (stats.total_messages_failed || 0);
+                const rate = total > 0 ? Math.round((stats.total_messages_sent / total) * 100) : 100;
+                document.getElementById('stat-delivery').textContent = rate + '%';
+
+                // Load recent calls
+                const callsData = await api.getMissedCalls(1, 5);
+                const calls = callsData.data || callsData;
+                renderRecentCalls(calls);
+
+                // Load profile for auto-reply status
+                const profile = await api.getProfile();
+                document.getElementById('auto-reply-toggle').checked = profile.auto_reply_enabled;
+
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+                showToast('Failed to load dashboard data', 'error');
+            }
+        }
+
+        function renderRecentCalls(calls) {
+            const tbody = document.getElementById('recent-calls');
+
+            if (!calls || calls.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center text-secondary">No missed calls yet</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = calls.map(call => `
+                <tr>
+                    <td>${call.caller_name || 'Unknown'}</td>
+                    <td>${formatPhone(call.caller_number)}</td>
+                    <td>${timeAgo(call.call_time)}</td>
+                    <td>${call.processed ?
+                    '<span class="badge badge-success">Responded</span>' :
+                    '<span class="badge badge-pending">Pending</span>'
+                }</td>
+                </tr>
+            `).join('');
+        }
+
+        // Auto-reply toggle
+        document.getElementById('auto-reply-toggle').addEventListener('change', async (e) => {
+            try {
+                await api.updateProfile({ auto_reply_enabled: e.target.checked });
+                showToast(`Auto-reply ${e.target.checked ? 'enabled' : 'disabled'}`, 'success');
+            } catch (error) {
+                showToast('Failed to update setting', 'error');
+                e.target.checked = !e.target.checked;
+            }
+        });
+
+        // Initialize
+        loadDashboard();
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

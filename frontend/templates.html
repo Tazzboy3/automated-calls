@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Message Templates - Auto-Responder">
+    <title>Templates - Auto-Responder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i data-lucide="phone-missed"></i>
+                <h1>Auto-Responder</h1>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <i data-lucide="layout-dashboard"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="calls.html" class="nav-link">
+                            <i data-lucide="phone-incoming"></i>
+                            <span>Missed Calls</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="clients.html" class="nav-link">
+                            <i data-lucide="users"></i>
+                            <span>Clients</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="templates.html" class="nav-link active">
+                            <i data-lucide="file-text"></i>
+                            <span>Templates</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">
+                            <i data-lucide="message-square"></i>
+                            <span>Messages</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="settings.html" class="nav-link">
+                            <i data-lucide="settings"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="mt-lg" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                <div class="text-secondary mb-md" id="user-info">Loading...</div>
+                <button onclick="logout()" class="btn btn-secondary" style="width: 100%;">
+                    <i data-lucide="log-out"></i>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Message Templates</h1>
+                    <p class="page-subtitle">Create and manage your auto-reply messages</p>
+                </div>
+                <button class="btn btn-primary" onclick="openCreateModal()">
+                    <i data-lucide="plus"></i>
+                    New Template
+                </button>
+            </div>
+
+            <!-- Templates Grid -->
+            <div id="templates-grid" class="stats-grid">
+                <!-- Templates will be loaded here -->
+            </div>
+
+            <!-- Variables Info -->
+            <div class="card mt-lg">
+                <div class="card-header">
+                    <h3 class="card-title">Available Variables</h3>
+                </div>
+                <p class="text-secondary mb-md">Use these placeholders in your templates. They will be replaced with
+                    actual values when sending.</p>
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Variable</th>
+                                <th>Description</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>{{caller_name}}</code></td>
+                                <td>Name of the caller (if available)</td>
+                                <td>John Doe</td>
+                            </tr>
+                            <tr>
+                                <td><code>{{caller_number}}</code></td>
+                                <td>Phone number of the caller</td>
+                                <td>+1 234 567 8900</td>
+                            </tr>
+                            <tr>
+                                <td><code>{{business_name}}</code></td>
+                                <td>Your business name</td>
+                                <td>ABC Company</td>
+                            </tr>
+                            <tr>
+                                <td><code>{{call_time}}</code></td>
+                                <td>Time of the missed call</td>
+                                <td>2:30 PM</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create/Edit Template Modal -->
+    <div class="modal-overlay" id="template-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Create Template</h3>
+                <button class="modal-close" onclick="closeModal('template-modal')">&times;</button>
+            </div>
+            <form id="template-form">
+                <input type="hidden" id="template-id">
+                <div class="form-group">
+                    <label class="form-label" for="template-name">Template Name</label>
+                    <input type="text" id="template-name" class="form-input" placeholder="e.g. Business Hours Reply"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="template-channel">Channel</label>
+                    <select id="template-channel" class="form-select" required>
+                        <option value="sms">SMS</option>
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="both">Both</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="template-content">Message Content</label>
+                    <textarea id="template-content" class="form-textarea"
+                        placeholder="Hi {{caller_name}}, thanks for calling {{business_name}}. We'll get back to you shortly!"
+                        required></textarea>
+                    <small class="text-secondary">Use variables like {{caller_name}}, {{business_name}}</small>
+                </div>
+                <div class="form-group flex items-center gap-md">
+                    <label class="toggle">
+                        <input type="checkbox" id="template-default">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span>Set as default template</span>
+                </div>
+                <div class="flex gap-md justify-between">
+                    <button type="button" class="btn btn-secondary"
+                        onclick="closeModal('template-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Template</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="delete-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Delete Template</h3>
+                <button class="modal-close" onclick="closeModal('delete-modal')">&times;</button>
+            </div>
+            <p class="text-secondary mb-lg">Are you sure you want to delete this template? This action cannot be undone.
+            </p>
+            <input type="hidden" id="delete-template-id">
+            <div class="flex gap-md justify-between">
+                <button class="btn btn-secondary" onclick="closeModal('delete-modal')">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        async function loadTemplates() {
+            try {
+                const templates = await api.getTemplates();
+                renderTemplates(templates);
+            } catch (error) {
+                console.error('Failed to load templates:', error);
+                showToast('Failed to load templates', 'error');
+            }
+        }
+
+        function renderTemplates(templates) {
+            const grid = document.getElementById('templates-grid');
+
+            if (!templates || templates.length === 0) {
+                grid.innerHTML = `
+                    <div class="card empty-state" style="grid-column: 1 / -1;">
+                        <i data-lucide="file-plus"></i>
+                        <p>No templates yet. Create your first template!</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = templates.map(template => `
+                <div class="card">
+                    <div class="flex justify-between items-center mb-md">
+                        <h4>${template.name}</h4>
+                        ${template.is_default ? '<span class="badge badge-success">Default</span>' : ''}
+                    </div>
+                    <div class="mb-md">
+                        ${getChannelBadge(template.channel)}
+                    </div>
+                    <p class="text-secondary mb-lg" style="font-size: 0.9rem; line-height: 1.5;">
+                        ${template.content.length > 100 ? template.content.substring(0, 100) + '...' : template.content}
+                    </p>
+                    <div class="flex gap-sm">
+                        <button class="btn btn-secondary btn-sm" onclick="editTemplate('${template.id}')">
+                            <i data-lucide="edit-2"></i>
+                            Edit
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="deleteTemplate('${template.id}')">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function openCreateModal() {
+            document.getElementById('modal-title').textContent = 'Create Template';
+            document.getElementById('template-form').reset();
+            document.getElementById('template-id').value = '';
+            openModal('template-modal');
+        }
+
+        async function editTemplate(id) {
+            try {
+                const templates = await api.getTemplates();
+                const template = templates.find(t => t.id === id);
+
+                if (template) {
+                    document.getElementById('modal-title').textContent = 'Edit Template';
+                    document.getElementById('template-id').value = template.id;
+                    document.getElementById('template-name').value = template.name;
+                    document.getElementById('template-channel').value = template.channel;
+                    document.getElementById('template-content').value = template.content;
+                    document.getElementById('template-default').checked = template.is_default;
+                    openModal('template-modal');
+                }
+            } catch (error) {
+                showToast('Failed to load template', 'error');
+            }
+        }
+
+        function deleteTemplate(id) {
+            document.getElementById('delete-template-id').value = id;
+            openModal('delete-modal');
+        }
+
+        async function confirmDelete() {
+            const id = document.getElementById('delete-template-id').value;
+            try {
+                await api.deleteTemplate(id);
+                showToast('Template deleted', 'success');
+                closeModal('delete-modal');
+                loadTemplates();
+            } catch (error) {
+                showToast('Failed to delete template', 'error');
+            }
+        }
+
+        // Form submit
+        document.getElementById('template-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = document.getElementById('template-id').value;
+            const name = document.getElementById('template-name').value;
+            const channel = document.getElementById('template-channel').value;
+            const content = document.getElementById('template-content').value;
+            const isDefault = document.getElementById('template-default').checked;
+
+            try {
+                if (id) {
+                    await api.updateTemplate(id, { name, channel, content, is_default: isDefault });
+                    showToast('Template updated', 'success');
+                } else {
+                    await api.createTemplate(name, content, channel, isDefault);
+                    showToast('Template created', 'success');
+                }
+                closeModal('template-modal');
+                loadTemplates();
+            } catch (error) {
+                showToast(error.message || 'Failed to save template', 'error');
+            }
+        });
+
+        // Initialize
+        loadTemplates();
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
